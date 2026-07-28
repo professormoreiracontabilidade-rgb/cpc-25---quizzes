@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Quiz 2 - CPC 25 - Professor Moreira</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Curso de Contabilidade Professor Moreira</h1>
+    <p>Quiz 2 • CPC 25 / NBC TG 25</p>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p id="status" class="small" style="color:white;margin-top:8px"></p>
+  </div>
+  <main id="content" class="card"></main>
+</div>
+<script>
+const questions = [{"q": "Uma empresa tem contrato oneroso. Os custos inevitáveis para cumprir o contrato superam os benefícios econômicos esperados. A entidade deve:", "opts": ["Reconhecer provisão para o contrato oneroso.", "Reconhecer ativo contingente.", "Aguardar o término do contrato.", "Registrar reserva de lucros.", "Apenas divulgar o contrato."], "ans": 0, "exp": "Contrato oneroso é aquele em que os custos inevitáveis de cumprir as obrigações excedem os benefícios econômicos esperados. A obrigação presente deve ser reconhecida como provisão."}, {"q": "Antes de constituir provisão para contrato oneroso, a entidade deve:", "opts": ["Reconhecer receita antecipada.", "Reconhecer eventual perda por redução ao valor recuperável dos ativos relacionados.", "Registrar ganho contingente.", "Transferir o contrato para o patrimônio líquido.", "Eliminar todas as despesas futuras."], "ans": 1, "exp": "Antes da provisão do contrato oneroso, a entidade deve reconhecer qualquer perda por desvalorização dos ativos utilizados no cumprimento do contrato."}, {"q": "Uma provisão deve ser utilizada:", "opts": ["Para qualquer despesa futura.", "Somente para os gastos para os quais foi originalmente reconhecida.", "Para distribuir lucros aos sócios.", "Para compensar perdas operacionais futuras.", "Para reduzir tributos."], "ans": 1, "exp": "A provisão só pode ser utilizada para desembolsos relacionados ao fato que originou seu reconhecimento, preservando a correta representação contábil."}, {"q": "As provisões devem ser revisadas:", "opts": ["Somente a cada cinco anos.", "Apenas quando houver pagamento.", "Em cada data de balanço.", "Somente por ordem judicial.", "Apenas quando aumentarem."], "ans": 2, "exp": "As provisões devem ser revisadas em cada data de balanço e ajustadas para refletir a melhor estimativa atual."}, {"q": "Se deixar de ser provável a saída de recursos relacionada a uma provisão, a entidade deve:", "opts": ["Manter o valor registrado.", "Aumentar a provisão.", "Reverter a provisão.", "Transferi-la para reserva de capital.", "Converter em receita diferida."], "ans": 2, "exp": "Quando a saída de recursos deixa de ser provável, a provisão deve ser revertida."}, {"q": "Na mensuração de uma obrigação individual, o desfecho individual mais provável:", "opts": ["É sempre a melhor estimativa, sem exceção.", "Nunca pode ser utilizado.", "Pode ser a melhor estimativa, mas outros resultados possíveis também devem ser considerados.", "Deve ser substituído pelo menor valor.", "Deve ser substituído pelo maior valor."], "ans": 2, "exp": "Em obrigação individual, o desfecho mais provável pode ser a melhor estimativa, mas a entidade deve considerar outros resultados possíveis se eles puderem afetar materialmente a mensuração."}, {"q": "Os riscos e incertezas que cercam eventos e circunstâncias devem:", "opts": ["Ser ignorados.", "Ser considerados na mensuração da provisão, sem criar excesso deliberado.", "Gerar sempre a maior provisão possível.", "Ser reconhecidos no patrimônio líquido.", "Ser registrados apenas em notas."], "ans": 1, "exp": "Riscos e incertezas devem ser considerados, mas não justificam provisões excessivas ou superavaliação deliberada de passivos."}, {"q": "Quando o efeito do valor do dinheiro no tempo é material, a provisão deve ser mensurada:", "opts": ["Pelo valor nominal futuro.", "Pelo valor presente dos desembolsos esperados.", "Pelo custo histórico.", "Pelo valor justo do ativo relacionado.", "Pelo maior valor possível."], "ans": 1, "exp": "Se o efeito financeiro for relevante, a provisão é mensurada pelo valor presente dos gastos esperados para liquidar a obrigação."}, {"q": "A taxa de desconto usada para mensurar uma provisão deve ser:", "opts": ["Após impostos e refletir riscos já incluídos nos fluxos.", "Antes dos impostos e refletir avaliações atuais de mercado, evitando dupla contagem de riscos.", "Sempre a taxa Selic.", "A taxa interna da empresa.", "A taxa usada no imposto de renda."], "ans": 1, "exp": "A NBC TG 25 prevê taxa antes dos impostos, refletindo avaliações atuais do mercado sobre o valor do dinheiro no tempo e riscos específicos, sem dupla contagem."}, {"q": "O aumento do valor contábil de uma provisão descontada, decorrente da passagem do tempo, deve ser reconhecido como:", "opts": ["Receita financeira.", "Despesa financeira.", "Ajuste de avaliação patrimonial.", "Reserva de capital.", "Custo do ativo."], "ans": 1, "exp": "A reversão do desconto pela passagem do tempo aumenta a provisão e é reconhecida como despesa financeira."}];
+let current = 0, stage = 'question', selected = null, score = 0, answers = Array(questions.length).fill(null);
+
+function render(){
+  const q = questions[current];
+  const app = document.getElementById('content');
+  const pct = ((current + (stage==='explanation'?1:0))/questions.length)*100;
+  document.getElementById('bar').style.width = Math.min(100,pct)+'%';
+  document.getElementById('status').textContent = `Questão ${current+1} de ${questions.length}`;
+
+  if(stage === 'question'){
+    app.innerHTML = `
+      <span class="badge">CPC 25 • Provisões e Contingências</span>
+      <h2>${q.q}</h2>
+      <div>${q.opts.map((o,i)=>`<button class="option ${selected===i?'selected':''}" onclick="choose(${i})"><b>${String.fromCharCode(65+i)})</b> ${o}</button>`).join('')}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="prev()">Voltar</button>
+        <button class="btn primary" onclick="confirmAnswer()">Confirmar resposta</button>
+      </div>`;
+  } else if(stage === 'explanation'){
+    const chosen = answers[current];
+    app.innerHTML = `
+      <span class="badge">Resolução comentada</span>
+      <h2>${chosen===q.ans?'Resposta correta!':'Vamos corrigir esta questão'}</h2>
+      <div>${q.opts.map((o,i)=>`<div class="option ${i===q.ans?'correct':(i===chosen?'wrong':'')}"><b>${String.fromCharCode(65+i)})</b> ${o}</div>`).join('')}</div>
+      <div class="explanation"><b>Explicação:</b><br>${q.exp}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="backToQuestion()">Voltar à questão</button>
+        <button class="btn success" onclick="next()">Próxima tela</button>
+      </div>`;
+  } else {
+    const pctScore = Math.round(score/questions.length*100);
+    app.innerHTML = `
+      <div class="center">
+        <span class="badge">Resultado final</span>
+        <h2>Quiz concluído</h2>
+        <div class="score">${score}/${questions.length}</div>
+        <p>Você acertou ${pctScore}% das questões.</p>
+        <div class="explanation">Revise as explicações das questões erradas e refaça o quiz para consolidar o conteúdo da NBC TG 25 (CPC 25).</div>
+        <div class="nav">
+          <button class="btn primary" onclick="restart()">Reiniciar quiz</button>
+          <a class="btn secondary center" href="index.html">Voltar ao índice</a>
+        </div>
+      </div>`;
+  }
+}
+function choose(i){ selected=i; render(); }
+function confirmAnswer(){
+  if(selected===null){ alert('Selecione uma alternativa.'); return; }
+  if(answers[current]===null){
+    answers[current]=selected;
+    if(selected===questions[current].ans) score++;
+  }
+  stage='explanation'; render();
+}
+function next(){
+  if(current < questions.length-1){ current++; stage='question'; selected=answers[current]; }
+  else { stage='result'; document.getElementById('status').textContent='Concluído'; document.getElementById('bar').style.width='100%'; }
+  render();
+}
+function prev(){
+  if(current>0){ current--; stage='question'; selected=answers[current]; render(); }
+  else location.href='index.html';
+}
+function backToQuestion(){ stage='question'; selected=answers[current]; render(); }
+function restart(){ current=0; stage='question'; selected=null; score=0; answers=Array(questions.length).fill(null); render(); }
+render();
+</script>
+</body>
+</html>

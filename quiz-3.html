@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Quiz 3 - CPC 25 - Professor Moreira</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Curso de Contabilidade Professor Moreira</h1>
+    <p>Quiz 3 • CPC 25 / NBC TG 25</p>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p id="status" class="small" style="color:white;margin-top:8px"></p>
+  </div>
+  <main id="content" class="card"></main>
+</div>
+<script>
+const questions = [{"q": "Ganhos esperados na alienação de ativos relacionados a uma obrigação devem ser:", "opts": ["Incluídos na mensuração da provisão.", "Excluídos da mensuração da provisão.", "Registrados como reserva.", "Compensados com o passivo contingente.", "Reconhecidos sempre como receita."], "ans": 1, "exp": "Ganhos esperados com alienação de ativos não devem ser considerados na mensuração da provisão, mesmo que relacionados ao evento."}, {"q": "Quando parte ou todo o desembolso necessário para liquidar uma provisão será reembolsado por terceiro, o reembolso deve ser reconhecido quando:", "opts": ["For possível.", "For provável.", "For praticamente certo após a liquidação da obrigação.", "Houver apenas intenção do terceiro.", "O valor da provisão for estimado."], "ans": 2, "exp": "O reembolso é reconhecido como ativo separado somente quando for praticamente certo que será recebido se a entidade liquidar a obrigação."}, {"q": "O valor reconhecido para um reembolso relacionado a provisão:", "opts": ["Pode superar a provisão.", "Não deve exceder o valor da provisão.", "Deve ser sempre igual ao dobro da provisão.", "Deve ser reconhecido no patrimônio líquido.", "Não pode ser divulgado."], "ans": 1, "exp": "O ativo de reembolso não pode exceder o valor da provisão correspondente."}, {"q": "Na demonstração do resultado, a despesa relativa à provisão e o reembolso reconhecido:", "opts": ["Nunca podem ser apresentados líquidos.", "Podem ser apresentados líquidos.", "Devem ser levados ao patrimônio líquido.", "Devem ser excluídos do resultado.", "Devem ser apresentados apenas em notas."], "ans": 1, "exp": "Na demonstração do resultado, a despesa com a provisão pode ser apresentada líquida do reembolso reconhecido."}, {"q": "Uma empresa prevê perdas operacionais futuras decorrentes da redução esperada de vendas. Deve:", "opts": ["Reconhecer provisão.", "Reconhecer passivo contingente.", "Não reconhecer provisão por perdas operacionais futuras.", "Registrar reserva de contingência.", "Reconhecer ativo contingente."], "ans": 2, "exp": "Perdas operacionais futuras não decorrem de obrigação presente e, portanto, não atendem à definição de passivo nem aos critérios de provisão."}, {"q": "A previsão de perdas operacionais futuras pode indicar:", "opts": ["Necessidade de teste de recuperabilidade dos ativos.", "Reconhecimento automático de provisão.", "Existência de ativo contingente.", "Obrigação legal imediata.", "Aumento de capital obrigatório."], "ans": 0, "exp": "Embora não se reconheça provisão para perdas futuras, a previsão pode indicar que determinados ativos precisam ser testados quanto à recuperabilidade."}, {"q": "Uma obrigação possível, cuja existência será confirmada por eventos futuros incertos não totalmente sob controle da entidade, é classificada como:", "opts": ["Provisão.", "Passivo contingente.", "Ativo contingente.", "Passivo financeiro reconhecido.", "Reserva de lucros."], "ans": 1, "exp": "Essa é a definição clássica de passivo contingente: obrigação possível dependente de eventos futuros incertos."}, {"q": "Uma obrigação presente que não é reconhecida porque não é provável a saída de recursos é classificada como:", "opts": ["Passivo contingente.", "Provisão reconhecida.", "Ativo contingente.", "Receita diferida.", "Reserva estatutária."], "ans": 0, "exp": "Uma obrigação presente sem saída provável de recursos é tratada como passivo contingente."}, {"q": "Os passivos contingentes devem ser reavaliados:", "opts": ["Nunca.", "Somente após decisão judicial.", "Continuamente, para verificar mudanças na probabilidade de saída de recursos.", "Apenas no encerramento da empresa.", "Somente quando pagos."], "ans": 2, "exp": "Passivos contingentes devem ser avaliados continuamente. Se a saída se tornar provável e puder ser estimada, reconhece-se provisão."}, {"q": "Se um passivo contingente se tornar provável e puder ser estimado com confiabilidade, a entidade deve:", "opts": ["Continuar apenas divulgando.", "Reconhecer provisão no período da mudança.", "Aguardar o pagamento.", "Reconhecer ativo.", "Transferir para reserva de capital."], "ans": 1, "exp": "A mudança nas circunstâncias exige reconhecimento da provisão no período em que a saída se torna provável, desde que haja estimativa confiável."}];
+let current = 0, stage = 'question', selected = null, score = 0, answers = Array(questions.length).fill(null);
+
+function render(){
+  const q = questions[current];
+  const app = document.getElementById('content');
+  const pct = ((current + (stage==='explanation'?1:0))/questions.length)*100;
+  document.getElementById('bar').style.width = Math.min(100,pct)+'%';
+  document.getElementById('status').textContent = `Questão ${current+1} de ${questions.length}`;
+
+  if(stage === 'question'){
+    app.innerHTML = `
+      <span class="badge">CPC 25 • Provisões e Contingências</span>
+      <h2>${q.q}</h2>
+      <div>${q.opts.map((o,i)=>`<button class="option ${selected===i?'selected':''}" onclick="choose(${i})"><b>${String.fromCharCode(65+i)})</b> ${o}</button>`).join('')}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="prev()">Voltar</button>
+        <button class="btn primary" onclick="confirmAnswer()">Confirmar resposta</button>
+      </div>`;
+  } else if(stage === 'explanation'){
+    const chosen = answers[current];
+    app.innerHTML = `
+      <span class="badge">Resolução comentada</span>
+      <h2>${chosen===q.ans?'Resposta correta!':'Vamos corrigir esta questão'}</h2>
+      <div>${q.opts.map((o,i)=>`<div class="option ${i===q.ans?'correct':(i===chosen?'wrong':'')}"><b>${String.fromCharCode(65+i)})</b> ${o}</div>`).join('')}</div>
+      <div class="explanation"><b>Explicação:</b><br>${q.exp}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="backToQuestion()">Voltar à questão</button>
+        <button class="btn success" onclick="next()">Próxima tela</button>
+      </div>`;
+  } else {
+    const pctScore = Math.round(score/questions.length*100);
+    app.innerHTML = `
+      <div class="center">
+        <span class="badge">Resultado final</span>
+        <h2>Quiz concluído</h2>
+        <div class="score">${score}/${questions.length}</div>
+        <p>Você acertou ${pctScore}% das questões.</p>
+        <div class="explanation">Revise as explicações das questões erradas e refaça o quiz para consolidar o conteúdo da NBC TG 25 (CPC 25).</div>
+        <div class="nav">
+          <button class="btn primary" onclick="restart()">Reiniciar quiz</button>
+          <a class="btn secondary center" href="index.html">Voltar ao índice</a>
+        </div>
+      </div>`;
+  }
+}
+function choose(i){ selected=i; render(); }
+function confirmAnswer(){
+  if(selected===null){ alert('Selecione uma alternativa.'); return; }
+  if(answers[current]===null){
+    answers[current]=selected;
+    if(selected===questions[current].ans) score++;
+  }
+  stage='explanation'; render();
+}
+function next(){
+  if(current < questions.length-1){ current++; stage='question'; selected=answers[current]; }
+  else { stage='result'; document.getElementById('status').textContent='Concluído'; document.getElementById('bar').style.width='100%'; }
+  render();
+}
+function prev(){
+  if(current>0){ current--; stage='question'; selected=answers[current]; render(); }
+  else location.href='index.html';
+}
+function backToQuestion(){ stage='question'; selected=answers[current]; render(); }
+function restart(){ current=0; stage='question'; selected=null; score=0; answers=Array(questions.length).fill(null); render(); }
+render();
+</script>
+</body>
+</html>

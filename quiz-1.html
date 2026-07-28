@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Quiz 1 - CPC 25 - Professor Moreira</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Curso de Contabilidade Professor Moreira</h1>
+    <p>Quiz 1 • CPC 25 / NBC TG 25</p>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p id="status" class="small" style="color:white;margin-top:8px"></p>
+  </div>
+  <main id="content" class="card"></main>
+</div>
+<script>
+const questions = [{"q": "Uma sociedade empresária é ré em uma ação judicial. Os advogados avaliaram a probabilidade de perda como remota. Nesse caso, a entidade deve:", "opts": ["Reconhecer provisão.", "Reconhecer passivo contingente.", "Divulgar o passivo contingente em notas explicativas.", "Reconhecer uma despesa estimada.", "Não reconhecer nem divulgar o fato."], "ans": 4, "exp": "Quando a possibilidade de saída de recursos é remota, a NBC TG 25 determina que a entidade não reconheça provisão e, em regra, também não divulgue passivo contingente. A alternativa correta é a letra E."}, {"q": "Uma empresa responde a processo trabalhista cuja perda foi classificada como possível. O valor pode ser estimado. A entidade deve:", "opts": ["Reconhecer uma provisão.", "Reconhecer um passivo exigível.", "Divulgar um passivo contingente em notas explicativas.", "Reconhecer uma reserva de lucros.", "Não realizar qualquer procedimento."], "ans": 2, "exp": "Perda possível não gera reconhecimento de provisão. Deve-se divulgar o passivo contingente em notas explicativas, salvo se a possibilidade de saída de recursos for remota."}, {"q": "Uma indústria oferece garantia de um ano sobre seus produtos e possui histórico confiável de gastos com reparos. Ao vender os produtos, deve:", "opts": ["Reconhecer provisão para garantias.", "Aguardar o defeito ocorrer.", "Reconhecer ativo contingente.", "Divulgar somente em notas.", "Registrar reserva estatutária."], "ans": 0, "exp": "A venda com garantia cria obrigação presente de natureza legal ou construtiva. Havendo saída provável de recursos e estimativa confiável, deve ser reconhecida provisão."}, {"q": "Uma companhia é ré em ação tributária. A perda é provável e o valor pode ser estimado com confiabilidade. A companhia deve:", "opts": ["Apenas divulgar em notas.", "Reconhecer provisão.", "Reconhecer passivo contingente sem registro.", "Aguardar a decisão final.", "Registrar ativo diferido."], "ans": 1, "exp": "Os três requisitos para provisão estão presentes: obrigação presente, saída provável de recursos e estimativa confiável. Portanto, deve-se reconhecer provisão."}, {"q": "Uma entidade é autora de ação judicial e o ingresso de benefícios econômicos é provável, mas não praticamente certo. A entidade deve:", "opts": ["Reconhecer imediatamente um ativo.", "Reconhecer uma receita integral.", "Divulgar um ativo contingente.", "Reconhecer uma provisão ativa.", "Não reconhecer nem divulgar."], "ans": 2, "exp": "Ativos contingentes não são reconhecidos quando o ingresso é apenas provável. Nessa situação, eles são divulgados em notas explicativas."}, {"q": "Uma empresa é autora de ação indenizatória e seus advogados consideram o ganho praticamente certo. Nesse caso:", "opts": ["O ativo deve ser reconhecido.", "Deve-se apenas divulgar ativo contingente.", "Nada deve ser feito.", "Deve ser reconhecida provisão.", "Deve ser registrada reserva de capital."], "ans": 0, "exp": "Quando o ingresso de benefícios econômicos se torna praticamente certo, o ativo deixa de ser contingente e deve ser reconhecido."}, {"q": "Uma obrigação presente existe, a saída de recursos é provável, mas não é possível estimar o valor com confiabilidade. A entidade deve:", "opts": ["Reconhecer provisão pelo menor valor.", "Reconhecer provisão pelo maior valor.", "Divulgar passivo contingente.", "Não divulgar o fato.", "Registrar perda diretamente no patrimônio líquido."], "ans": 2, "exp": "Sem estimativa confiável, não se reconhece provisão. A obrigação é tratada como passivo contingente e divulgada em notas explicativas."}, {"q": "Uma empresa anunciou publicamente plano detalhado de reestruturação e criou expectativa válida nos afetados. Deve:", "opts": ["Reconhecer provisão para reestruturação.", "Apenas divulgar o plano.", "Reconhecer ativo contingente.", "Esperar o início dos pagamentos.", "Reconhecer reserva de reestruturação no patrimônio líquido."], "ans": 0, "exp": "A obrigação construtiva surge quando há plano formal detalhado e expectativa válida nos afetados, mediante início da execução ou anúncio das principais características."}, {"q": "Uma empresa elaborou internamente um plano de reestruturação, mas não o anunciou e não iniciou sua execução. Deve:", "opts": ["Reconhecer provisão.", "Reconhecer passivo contingente.", "Apenas divulgar.", "Não reconhecer provisão.", "Registrar despesa antecipada."], "ans": 3, "exp": "A mera decisão interna da administração não cria obrigação construtiva. Sem anúncio ou início da execução, não existe obrigação presente para reconhecimento de provisão."}, {"q": "Na mensuração de uma provisão envolvendo muitos itens semelhantes, a melhor estimativa deve ser obtida, em regra, pelo:", "opts": ["Maior valor possível.", "Menor valor possível.", "Valor esperado ponderado pelas probabilidades.", "Valor nominal médio sem probabilidades.", "Valor registrado no orçamento."], "ans": 2, "exp": "Quando há grande população de itens, utiliza-se o método do valor esperado, ponderando os possíveis desfechos pelas respectivas probabilidades."}];
+let current = 0, stage = 'question', selected = null, score = 0, answers = Array(questions.length).fill(null);
+
+function render(){
+  const q = questions[current];
+  const app = document.getElementById('content');
+  const pct = ((current + (stage==='explanation'?1:0))/questions.length)*100;
+  document.getElementById('bar').style.width = Math.min(100,pct)+'%';
+  document.getElementById('status').textContent = `Questão ${current+1} de ${questions.length}`;
+
+  if(stage === 'question'){
+    app.innerHTML = `
+      <span class="badge">CPC 25 • Provisões e Contingências</span>
+      <h2>${q.q}</h2>
+      <div>${q.opts.map((o,i)=>`<button class="option ${selected===i?'selected':''}" onclick="choose(${i})"><b>${String.fromCharCode(65+i)})</b> ${o}</button>`).join('')}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="prev()">Voltar</button>
+        <button class="btn primary" onclick="confirmAnswer()">Confirmar resposta</button>
+      </div>`;
+  } else if(stage === 'explanation'){
+    const chosen = answers[current];
+    app.innerHTML = `
+      <span class="badge">Resolução comentada</span>
+      <h2>${chosen===q.ans?'Resposta correta!':'Vamos corrigir esta questão'}</h2>
+      <div>${q.opts.map((o,i)=>`<div class="option ${i===q.ans?'correct':(i===chosen?'wrong':'')}"><b>${String.fromCharCode(65+i)})</b> ${o}</div>`).join('')}</div>
+      <div class="explanation"><b>Explicação:</b><br>${q.exp}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="backToQuestion()">Voltar à questão</button>
+        <button class="btn success" onclick="next()">Próxima tela</button>
+      </div>`;
+  } else {
+    const pctScore = Math.round(score/questions.length*100);
+    app.innerHTML = `
+      <div class="center">
+        <span class="badge">Resultado final</span>
+        <h2>Quiz concluído</h2>
+        <div class="score">${score}/${questions.length}</div>
+        <p>Você acertou ${pctScore}% das questões.</p>
+        <div class="explanation">Revise as explicações das questões erradas e refaça o quiz para consolidar o conteúdo da NBC TG 25 (CPC 25).</div>
+        <div class="nav">
+          <button class="btn primary" onclick="restart()">Reiniciar quiz</button>
+          <a class="btn secondary center" href="index.html">Voltar ao índice</a>
+        </div>
+      </div>`;
+  }
+}
+function choose(i){ selected=i; render(); }
+function confirmAnswer(){
+  if(selected===null){ alert('Selecione uma alternativa.'); return; }
+  if(answers[current]===null){
+    answers[current]=selected;
+    if(selected===questions[current].ans) score++;
+  }
+  stage='explanation'; render();
+}
+function next(){
+  if(current < questions.length-1){ current++; stage='question'; selected=answers[current]; }
+  else { stage='result'; document.getElementById('status').textContent='Concluído'; document.getElementById('bar').style.width='100%'; }
+  render();
+}
+function prev(){
+  if(current>0){ current--; stage='question'; selected=answers[current]; render(); }
+  else location.href='index.html';
+}
+function backToQuestion(){ stage='question'; selected=answers[current]; render(); }
+function restart(){ current=0; stage='question'; selected=null; score=0; answers=Array(questions.length).fill(null); render(); }
+render();
+</script>
+</body>
+</html>

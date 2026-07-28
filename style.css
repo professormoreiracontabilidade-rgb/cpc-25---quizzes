@@ -1,0 +1,25 @@
+
+:root{
+  --azul:#0b3d91; --azul2:#1456c0; --claro:#eef5ff; --vermelho:#c62828;
+  --verde:#16823b; --texto:#1f2937; --branco:#fff; --cinza:#667085;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#eaf2ff,#f7f9fc);color:var(--texto)}
+.app{max-width:760px;margin:auto;min-height:100vh;padding:14px}
+.header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:white;border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(11,61,145,.22)}
+.header h1{font-size:22px;margin:0 0 6px}.header p{margin:0;font-size:14px}
+.card{background:white;border-radius:18px;padding:20px;margin-top:14px;box-shadow:0 8px 24px rgba(15,23,42,.10)}
+.badge{display:inline-block;background:#e8f0ff;color:var(--azul);padding:7px 11px;border-radius:999px;font-weight:700;font-size:13px}
+h2{font-size:21px;line-height:1.35;margin:14px 0}
+.option{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:2px solid #dbe5f4;border-radius:13px;background:#fff;font-size:16px;line-height:1.35;cursor:pointer}
+.option:hover{border-color:var(--azul2)}.option.selected{border-color:var(--azul2);background:#eaf2ff}
+.option.correct{border-color:#1b8a46;background:#e9f8ef}.option.wrong{border-color:#c62828;background:#fdecec}
+.explanation{background:#f8fbff;border-left:5px solid var(--azul2);padding:16px;border-radius:12px;line-height:1.55;font-size:16px}
+.nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;border:0;border-radius:13px;padding:14px 16px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:var(--vermelho);color:white}.secondary{background:#e9eef6;color:#1f2937}.success{background:var(--verde);color:white}
+.progress{height:9px;background:#dce7f8;border-radius:999px;overflow:hidden;margin-top:14px}.bar{height:100%;background:linear-gradient(90deg,#0b3d91,#3b82f6);width:0}
+.center{text-align:center}.score{font-size:48px;font-weight:800;color:var(--azul)}
+.small{font-size:13px;color:var(--cinza)}
+a{text-decoration:none}
+@media(max-width:480px){.app{padding:10px}.card{padding:16px}.header h1{font-size:19px}h2{font-size:18px}.option{font-size:15px;padding:13px}.btn{min-width:100%;}}

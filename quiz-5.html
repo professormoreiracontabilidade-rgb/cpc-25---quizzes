@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Quiz 5 - CPC 25 - Professor Moreira</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Curso de Contabilidade Professor Moreira</h1>
+    <p>Quiz 5 • CPC 25 / NBC TG 25</p>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p id="status" class="small" style="color:white;margin-top:8px"></p>
+  </div>
+  <main id="content" class="card"></main>
+</div>
+<script>
+const questions = [{"q": "Para cada classe de passivo contingente, a entidade deve divulgar, salvo possibilidade remota:", "opts": ["Descrição da natureza, estimativa do efeito financeiro, incertezas e possibilidade de reembolso.", "Somente o valor máximo.", "Somente o número do processo.", "Apenas o nome da parte contrária.", "Nada."], "ans": 0, "exp": "A divulgação deve permitir compreensão da natureza do passivo, seus efeitos financeiros, incertezas e eventuais reembolsos."}, {"q": "Quando não for praticável divulgar alguma informação sobre passivo contingente, a entidade deve:", "opts": ["Omitir sem comentário.", "Informar esse fato nas notas explicativas.", "Reconhecer provisão automaticamente.", "Encerrar o processo.", "Transferir o valor ao patrimônio líquido."], "ans": 1, "exp": "Se alguma informação não puder ser fornecida por impraticabilidade, a entidade deve divulgar esse fato."}, {"q": "Em casos extremamente raros, a divulgação detalhada pode prejudicar seriamente a posição da entidade em disputa. Nessa hipótese, ela:", "opts": ["Não precisa divulgar nada.", "Pode omitir detalhes específicos, mas deve divulgar a natureza geral e justificar a não divulgação.", "Deve reconhecer provisão em dobro.", "Deve divulgar apenas ao auditor.", "Deve registrar ativo contingente."], "ans": 1, "exp": "A norma permite omissão de certas informações prejudiciais, mas exige divulgação da natureza geral da disputa e justificativa."}, {"q": "A expressão “provável” na NBC TG 25 significa, em termos gerais:", "opts": ["Chance inferior à possibilidade de não ocorrer.", "Mais provável que ocorra do que não ocorra.", "Certeza absoluta.", "Chance remota.", "Evento impossível de estimar."], "ans": 1, "exp": "Provável significa que a ocorrência é mais provável do que a não ocorrência."}, {"q": "Uma empresa tem 1.000 produtos vendidos com garantia. Há 70% de chance de nenhum defeito, 20% de defeitos leves de R$ 100.000 e 10% de defeitos graves de R$ 400.000. O valor esperado da provisão é:", "opts": ["R$ 0.", "R$ 20.000.", "R$ 40.000.", "R$ 60.000.", "R$ 100.000."], "ans": 3, "exp": "Valor esperado = 70%×0 + 20%×R$ 100.000 + 10%×R$ 400.000 = R$ 20.000 + R$ 40.000 = R$ 60.000."}, {"q": "Uma obrigação individual pode resultar em desembolso de R$ 500.000 com 60% de chance ou R$ 200.000 com 40% de chance. Considerando apenas o valor esperado, a estimativa é:", "opts": ["R$ 200.000.", "R$ 300.000.", "R$ 380.000.", "R$ 500.000.", "R$ 700.000."], "ans": 2, "exp": "Valor esperado = 60%×R$ 500.000 + 40%×R$ 200.000 = R$ 300.000 + R$ 80.000 = R$ 380.000."}, {"q": "Uma entidade reconheceu provisão de R$ 800.000 e possui reembolso praticamente certo de R$ 300.000. No balanço, deve apresentar:", "opts": ["Passivo líquido de R$ 500.000 apenas.", "Provisão de R$ 800.000 e ativo de reembolso de R$ 300.000.", "Ativo de R$ 800.000.", "Provisão de R$ 300.000.", "Nada."], "ans": 1, "exp": "O reembolso é reconhecido como ativo separado. No balanço, não se compensa: provisão de R$ 800.000 e ativo de R$ 300.000."}, {"q": "Uma provisão originalmente reconhecida por R$ 200.000 foi revisada para R$ 260.000. A entidade deve:", "opts": ["Manter R$ 200.000.", "Ajustar a provisão para R$ 260.000.", "Reverter integralmente.", "Registrar o aumento como ativo.", "Transferir R$ 60.000 para reserva."], "ans": 1, "exp": "As provisões são atualizadas para a melhor estimativa em cada data de balanço. O saldo deve passar a R$ 260.000."}, {"q": "Uma provisão foi reconhecida por R$ 150.000. Posteriormente, a melhor estimativa caiu para R$ 90.000. A entidade deve:", "opts": ["Manter R$ 150.000.", "Aumentar para R$ 240.000.", "Reduzir a provisão para R$ 90.000.", "Baixar toda a provisão.", "Reconhecer ativo de R$ 60.000."], "ans": 2, "exp": "A provisão deve ser ajustada à melhor estimativa atual. Assim, reduz-se o saldo para R$ 90.000."}, {"q": "Assinale a sequência correta para perdas classificadas como provável, possível e remota, respectivamente:", "opts": ["Divulgar; reconhecer; nada.", "Reconhecer provisão; divulgar passivo contingente; em regra, nada.", "Nada; reconhecer; divulgar.", "Reconhecer ativo; divulgar; reconhecer passivo.", "Reserva; provisão; ativo contingente."], "ans": 1, "exp": "Regra-síntese: perda provável + estimativa confiável = provisão; perda possível = divulgação; perda remota = sem reconhecimento e, em regra, sem divulgação."}];
+let current = 0, stage = 'question', selected = null, score = 0, answers = Array(questions.length).fill(null);
+
+function render(){
+  const q = questions[current];
+  const app = document.getElementById('content');
+  const pct = ((current + (stage==='explanation'?1:0))/questions.length)*100;
+  document.getElementById('bar').style.width = Math.min(100,pct)+'%';
+  document.getElementById('status').textContent = `Questão ${current+1} de ${questions.length}`;
+
+  if(stage === 'question'){
+    app.innerHTML = `
+      <span class="badge">CPC 25 • Provisões e Contingências</span>
+      <h2>${q.q}</h2>
+      <div>${q.opts.map((o,i)=>`<button class="option ${selected===i?'selected':''}" onclick="choose(${i})"><b>${String.fromCharCode(65+i)})</b> ${o}</button>`).join('')}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="prev()">Voltar</button>
+        <button class="btn primary" onclick="confirmAnswer()">Confirmar resposta</button>
+      </div>`;
+  } else if(stage === 'explanation'){
+    const chosen = answers[current];
+    app.innerHTML = `
+      <span class="badge">Resolução comentada</span>
+      <h2>${chosen===q.ans?'Resposta correta!':'Vamos corrigir esta questão'}</h2>
+      <div>${q.opts.map((o,i)=>`<div class="option ${i===q.ans?'correct':(i===chosen?'wrong':'')}"><b>${String.fromCharCode(65+i)})</b> ${o}</div>`).join('')}</div>
+      <div class="explanation"><b>Explicação:</b><br>${q.exp}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="backToQuestion()">Voltar à questão</button>
+        <button class="btn success" onclick="next()">Próxima tela</button>
+      </div>`;
+  } else {
+    const pctScore = Math.round(score/questions.length*100);
+    app.innerHTML = `
+      <div class="center">
+        <span class="badge">Resultado final</span>
+        <h2>Quiz concluído</h2>
+        <div class="score">${score}/${questions.length}</div>
+        <p>Você acertou ${pctScore}% das questões.</p>
+        <div class="explanation">Revise as explicações das questões erradas e refaça o quiz para consolidar o conteúdo da NBC TG 25 (CPC 25).</div>
+        <div class="nav">
+          <button class="btn primary" onclick="restart()">Reiniciar quiz</button>
+          <a class="btn secondary center" href="index.html">Voltar ao índice</a>
+        </div>
+      </div>`;
+  }
+}
+function choose(i){ selected=i; render(); }
+function confirmAnswer(){
+  if(selected===null){ alert('Selecione uma alternativa.'); return; }
+  if(answers[current]===null){
+    answers[current]=selected;
+    if(selected===questions[current].ans) score++;
+  }
+  stage='explanation'; render();
+}
+function next(){
+  if(current < questions.length-1){ current++; stage='question'; selected=answers[current]; }
+  else { stage='result'; document.getElementById('status').textContent='Concluído'; document.getElementById('bar').style.width='100%'; }
+  render();
+}
+function prev(){
+  if(current>0){ current--; stage='question'; selected=answers[current]; render(); }
+  else location.href='index.html';
+}
+function backToQuestion(){ stage='question'; selected=answers[current]; render(); }
+function restart(){ current=0; stage='question'; selected=null; score=0; answers=Array(questions.length).fill(null); render(); }
+render();
+</script>
+</body>
+</html>

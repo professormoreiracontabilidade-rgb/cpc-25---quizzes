@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Quiz 4 - CPC 25 - Professor Moreira</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Curso de Contabilidade Professor Moreira</h1>
+    <p>Quiz 4 • CPC 25 / NBC TG 25</p>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <p id="status" class="small" style="color:white;margin-top:8px"></p>
+  </div>
+  <main id="content" class="card"></main>
+</div>
+<script>
+const questions = [{"q": "Uma obrigação legal resulta de:", "opts": ["Prática informal sem comunicação.", "Contrato, legislação ou outra ação da lei.", "Expectativa interna da administração.", "Planejamento orçamentário.", "Previsão de lucro."], "ans": 1, "exp": "Obrigação legal decorre de contrato, legislação ou outra ação da lei."}, {"q": "Uma obrigação não formalizada pode surgir quando práticas passadas e declarações criam expectativa válida em terceiros. Essa obrigação é denominada:", "opts": ["Obrigação financeira.", "Obrigação construtiva.", "Obrigação fiscal.", "Obrigação estatutária.", "Obrigação contingente ativa."], "ans": 1, "exp": "A obrigação construtiva nasce do padrão de práticas, políticas publicadas ou declaração específica que gera expectativa válida de cumprimento."}, {"q": "Para reconhecer provisão, o evento passado deve ter criado:", "opts": ["Apenas intenção futura.", "Obrigação presente da qual a entidade não tenha alternativa realista senão liquidar.", "Possibilidade de lucro.", "Reserva financeira.", "Plano de investimento."], "ans": 1, "exp": "O evento que cria obrigação deve deixar a entidade sem alternativa realista para evitar a liquidação."}, {"q": "Uma decisão da administração de efetuar gasto futuro, sem comunicação a terceiros e sem início de execução:", "opts": ["Gera provisão.", "Gera passivo contingente.", "Não gera obrigação presente.", "Gera ativo contingente.", "Gera receita diferida."], "ans": 2, "exp": "A mera intenção interna não cria obrigação presente. É necessário evento passado com obrigação legal ou construtiva."}, {"q": "Em relação a futuras mudanças na legislação, uma provisão pode ser reconhecida quando:", "opts": ["A mudança for apenas comentada na imprensa.", "For praticamente certo que a legislação será promulgada e houver evidência suficiente.", "Houver qualquer proposta informal.", "A administração desejar antecipar a despesa.", "A entidade preferir ser conservadora."], "ans": 1, "exp": "Os efeitos de nova legislação são considerados quando sua promulgação for praticamente certa e houver evidência suficiente sobre seu conteúdo."}, {"q": "Na provisão para reestruturação, podem ser incluídos:", "opts": ["Treinamento de pessoal que continuará na empresa.", "Marketing futuro.", "Investimentos em novos sistemas.", "Custos diretos necessariamente decorrentes da reestruturação e não associados às atividades continuadas.", "Perdas operacionais futuras."], "ans": 3, "exp": "A provisão de reestruturação inclui somente gastos diretos decorrentes da reestruturação, não associados às atividades continuadas."}, {"q": "Qual item NÃO integra uma provisão para reestruturação?", "opts": ["Indenizações por encerramento de atividades, quando atendidos os critérios.", "Multas contratuais inevitáveis pela desocupação.", "Treinamento e realocação de empregados que permanecerão.", "Custos diretos de fechamento.", "Gastos necessários para encerrar unidade."], "ans": 2, "exp": "Treinamento e realocação de empregados remanescentes relacionam-se às atividades futuras e não integram a provisão de reestruturação."}, {"q": "Perdas operacionais futuras identificáveis até a data da reestruturação:", "opts": ["São incluídas na provisão.", "Não são incluídas na provisão, salvo se relacionadas a contrato oneroso.", "São reconhecidas como ativo.", "São registradas em reserva de capital.", "São sempre divulgadas como ativo contingente."], "ans": 1, "exp": "Perdas operacionais futuras não são obrigações presentes. Só podem ser reconhecidas quando ligadas a contrato oneroso."}, {"q": "Uma provisão para venda de uma operação somente surge quando:", "opts": ["A administração decide vender.", "Existe contrato firme de venda.", "A venda é apenas provável.", "O ativo é anunciado.", "A entidade inicia negociações informais."], "ans": 1, "exp": "Nenhuma obrigação surge pela venda de operação até que exista compromisso de venda, normalmente representado por contrato firme."}, {"q": "A divulgação de uma provisão deve incluir, entre outras informações:", "opts": ["Somente o saldo final.", "Movimentação do saldo, natureza da obrigação, incertezas e reembolsos esperados.", "Apenas o nome do advogado.", "Somente a data do pagamento.", "Apenas a probabilidade de perda."], "ans": 1, "exp": "A entidade divulga conciliação dos saldos, natureza da obrigação, cronograma esperado, incertezas e eventuais reembolsos."}];
+let current = 0, stage = 'question', selected = null, score = 0, answers = Array(questions.length).fill(null);
+
+function render(){
+  const q = questions[current];
+  const app = document.getElementById('content');
+  const pct = ((current + (stage==='explanation'?1:0))/questions.length)*100;
+  document.getElementById('bar').style.width = Math.min(100,pct)+'%';
+  document.getElementById('status').textContent = `Questão ${current+1} de ${questions.length}`;
+
+  if(stage === 'question'){
+    app.innerHTML = `
+      <span class="badge">CPC 25 • Provisões e Contingências</span>
+      <h2>${q.q}</h2>
+      <div>${q.opts.map((o,i)=>`<button class="option ${selected===i?'selected':''}" onclick="choose(${i})"><b>${String.fromCharCode(65+i)})</b> ${o}</button>`).join('')}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="prev()">Voltar</button>
+        <button class="btn primary" onclick="confirmAnswer()">Confirmar resposta</button>
+      </div>`;
+  } else if(stage === 'explanation'){
+    const chosen = answers[current];
+    app.innerHTML = `
+      <span class="badge">Resolução comentada</span>
+      <h2>${chosen===q.ans?'Resposta correta!':'Vamos corrigir esta questão'}</h2>
+      <div>${q.opts.map((o,i)=>`<div class="option ${i===q.ans?'correct':(i===chosen?'wrong':'')}"><b>${String.fromCharCode(65+i)})</b> ${o}</div>`).join('')}</div>
+      <div class="explanation"><b>Explicação:</b><br>${q.exp}</div>
+      <div class="nav">
+        <button class="btn secondary" onclick="backToQuestion()">Voltar à questão</button>
+        <button class="btn success" onclick="next()">Próxima tela</button>
+      </div>`;
+  } else {
+    const pctScore = Math.round(score/questions.length*100);
+    app.innerHTML = `
+      <div class="center">
+        <span class="badge">Resultado final</span>
+        <h2>Quiz concluído</h2>
+        <div class="score">${score}/${questions.length}</div>
+        <p>Você acertou ${pctScore}% das questões.</p>
+        <div class="explanation">Revise as explicações das questões erradas e refaça o quiz para consolidar o conteúdo da NBC TG 25 (CPC 25).</div>
+        <div class="nav">
+          <button class="btn primary" onclick="restart()">Reiniciar quiz</button>
+          <a class="btn secondary center" href="index.html">Voltar ao índice</a>
+        </div>
+      </div>`;
+  }
+}
+function choose(i){ selected=i; render(); }
+function confirmAnswer(){
+  if(selected===null){ alert('Selecione uma alternativa.'); return; }
+  if(answers[current]===null){
+    answers[current]=selected;
+    if(selected===questions[current].ans) score++;
+  }
+  stage='explanation'; render();
+}
+function next(){
+  if(current < questions.length-1){ current++; stage='question'; selected=answers[current]; }
+  else { stage='result'; document.getElementById('status').textContent='Concluído'; document.getElementById('bar').style.width='100%'; }
+  render();
+}
+function prev(){
+  if(current>0){ current--; stage='question'; selected=answers[current]; render(); }
+  else location.href='index.html';
+}
+function backToQuestion(){ stage='question'; selected=answers[current]; render(); }
+function restart(){ current=0; stage='question'; selected=null; score=0; answers=Array(questions.length).fill(null); render(); }
+render();
+</script>
+</body>
+</html>
